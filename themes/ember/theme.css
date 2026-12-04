@@ -1,0 +1,356 @@
+/* Ember: Warm amber on black, with a segmented meter that lights up towards your pointer.
+   A NerveDeck overlay theme (CC0-1.0). Colours come from theme.json and presets/. */
+
+/* ── Structure: where nodes sit and how big they are in each state ── */
+
+.menu-node {
+  --ring-distance: max(var(--child-distance), var(--sibling-spacing, 10.5px) * var(--sibling-count));
+  transition: var(--menu-transition);
+
+  &.child {
+    transform: translate(calc(var(--ring-distance) * var(--dir-x)), calc(var(--ring-distance) * var(--dir-y)));
+  }
+
+  &.dragged {
+    transition: none;
+  }
+
+  .face {
+    position: absolute;
+    z-index: 1;
+    transition: var(--menu-transition), background 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+  }
+
+  .icon-container {
+    opacity: 0;
+    transition: opacity 160ms ease, color 120ms ease;
+  }
+
+  &.active > .face > .icon-container,
+  &.parent > .face > .icon-container,
+  &.child > .face > .icon-container {
+    opacity: 1;
+  }
+
+  /* With a child hovered, the center shows its name instead of an icon. */
+  &.active:has(> .hovered) > .face > .icon-container {
+    opacity: 0;
+  }
+
+  &.active > .face {
+    top: calc(var(--center-size) / -2);
+    left: calc(var(--center-size) / -2);
+    width: var(--center-size);
+    height: var(--center-size);
+  }
+
+  &.parent > .face,
+  &.child > .face {
+    top: calc(var(--child-size) / -2);
+    left: calc(var(--child-size) / -2);
+    width: var(--child-size);
+    height: var(--child-size);
+  }
+
+  &.hovered.clicked > .face {
+    scale: 0.92;
+  }
+
+  .connector {
+    height: var(--connector-width);
+    top: calc(var(--connector-width) / -2);
+    transition: var(--menu-transition);
+  }
+
+  &:has(.dragged) > .connector {
+    transition: none;
+  }
+}
+
+.center-text {
+  transition: opacity 160ms ease;
+}
+
+.selection-wedges {
+  mask: radial-gradient(circle at var(--center-x) var(--center-y), #000 96px, transparent 50%);
+  background: var(--wedge-color, transparent);
+
+  &.hovered {
+    --width: calc(var(--end-angle) - var(--start-angle));
+    background: conic-gradient(
+      from var(--start-angle) at var(--center-x) var(--center-y),
+      var(--wedge-highlight-color, transparent) var(--width),
+      var(--wedge-color, transparent) var(--width)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-node,
+  .menu-node > *,
+  .menu-node > * > * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ── Look ── */
+
+.menu-node {
+  --child-distance: 116px;
+  --center-size: 90px;
+  --child-size: 50px;
+  --child-size-base: 50px;
+  --connector-width: 2px;
+  --meter-size: 122px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --menu-transition: all 280ms var(--ease);
+
+  .face {
+    border-radius: 50%;
+    color: color-mix(in srgb, var(--accent-color) 88%, transparent);
+    background: var(--surface-color);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 30%, transparent),
+      0 8px 22px rgba(0, 0, 0, 0.55);
+  }
+
+  &.active > .face {
+    background: radial-gradient(circle at 50% 40%, #1a120c, var(--surface-color) 70%);
+  }
+
+  &.child.hovered > .face,
+  &.parent.hovered > .face {
+    color: #1a0d00;
+    background: radial-gradient(circle at 45% 35%, color-mix(in srgb, var(--accent-color) 65%, #fff), var(--accent-color) 70%);
+    box-shadow:
+      0 0 0 1px var(--accent-color),
+      0 0 22px color-mix(in srgb, var(--accent-color) 50%, transparent),
+      0 8px 22px rgba(0, 0, 0, 0.55);
+  }
+
+  /* The meter: 24 segments around the center. */
+  .meter,
+  .lit {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+  }
+
+  &.active > .meter,
+  &.active:has(> .hovered) > .lit {
+    display: block;
+    top: calc(var(--meter-size) / -2);
+    left: calc(var(--meter-size) / -2);
+    width: var(--meter-size);
+    height: var(--meter-size);
+  }
+
+  &.active > .meter {
+    background: repeating-conic-gradient(color-mix(in srgb, var(--accent-color) 18%, #1a1208) 0deg 11deg, transparent 11deg 15deg);
+    mask: radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 8px));
+  }
+
+  &.active:has(> .hovered) > .lit {
+    background: repeating-conic-gradient(var(--accent-color) 0deg 11deg, transparent 11deg 15deg);
+    mask:
+      radial-gradient(closest-side, transparent calc(100% - 8px), #000 calc(100% - 8px)),
+      conic-gradient(from calc(var(--hover-angle) - 37deg), #000 0deg 74deg, transparent 74deg);
+    mask-composite: intersect;
+    filter: drop-shadow(0 0 4px var(--accent-color));
+    transition: --hover-angle 150ms var(--ease);
+  }
+
+  .connector {
+    background: color-mix(in srgb, var(--accent-color) 35%, transparent);
+  }
+
+  &.active > .connector {
+    background: var(--accent-color);
+  }
+}
+
+.center-text {
+  color: var(--text-color);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 16px;
+  text-shadow: 0 0 10px color-mix(in srgb, var(--accent-color) 50%, transparent);
+}
+
+/* ── Dials: an overlay scale (`dialStyle: "track"`) ──
+   A dial opens as a knob on a plate. Every value it can take is a tick on the scale; the
+   engine numbers the round ones (`major`, `data-tick`) and lights the ones up to the value
+   (`filled`). */
+
+.menu-node {
+  --scale-plate-size: 216px;
+  --scale-radius: 100px;
+  --scale-tick-length: 7px;
+  --scale-major-length: 12px;
+  --scale-tick-width: 3px;
+  --scale-major-width: 3px;
+  --scale-label-radius: 75px;
+  --scale-pointer-radius: calc(var(--center-size) / 2 - 5px);
+  --scale-pointer-length: 12px;
+  --scale-pointer-width: 3px;
+  --scale-tick-color: color-mix(in srgb, var(--accent-color) 22%, #1a1208);
+  --scale-lit-color: var(--accent-color);
+  --scale-lit-glow: 0 0 6px color-mix(in srgb, var(--accent-color) 70%, transparent);
+  --scale-tick-cap: 0;
+  --scale-label-color: color-mix(in srgb, var(--accent-color) 60%, transparent);
+  --scale-label-lit-color: var(--text-color);
+  --scale-font: 700 10px/1 system-ui, "Segoe UI", sans-serif;
+  --scale-pointer-color: var(--accent-color);
+  --scale-pointer-glow: 0 0 8px var(--accent-color);
+  --scale-value-color: var(--text-color);
+  --scale-value-shadow: 0 0 10px color-mix(in srgb, var(--accent-color) 50%, transparent);
+  --scale-value-font: 700 19px/1 system-ui, "Segoe UI", sans-serif;
+}
+
+.menu-node.dial-menu {
+  /* The plate under the scale (a div the engine adds). */
+  & > .nd-scale-plate {
+    top: calc(var(--scale-plate-size) / -2);
+    left: calc(var(--scale-plate-size) / -2);
+    width: var(--scale-plate-size);
+    height: var(--scale-plate-size);
+    border-radius: 50%;
+    opacity: 0;
+    scale: 0.6;
+    transition: var(--menu-transition);
+  }
+
+  &.active > .nd-scale-plate {
+    opacity: 1;
+    scale: 1;
+  }
+
+  /* The pointer keeps up with the value, whatever the menu's own easing. */
+  &.active {
+    transition: var(--menu-transition), --dial-fill 90ms linear;
+  }
+
+  /* A value stop is a tick: it grows inwards from the scale's radius. */
+  &.active > .dial-step.child {
+    --tick-length: var(--scale-tick-length);
+    --tick-width: var(--scale-tick-width);
+    transform: none;
+    scale: none;
+    transition: opacity 160ms ease;
+
+    & > * {
+      display: none;
+    }
+
+    &::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: calc(var(--tick-width) / -2);
+      width: var(--tick-width);
+      height: var(--tick-length);
+      border-radius: var(--scale-tick-cap, 1px);
+      background: var(--scale-tick-color);
+      box-shadow: var(--scale-tick-shadow, none);
+      transform-origin: 50% 0;
+      transform: rotate(var(--angle)) translateY(calc(-1 * var(--scale-radius)));
+    }
+
+    &.major {
+      --tick-length: var(--scale-major-length);
+      --tick-width: var(--scale-major-width);
+    }
+
+    &.hovered {
+      --tick-length: calc(var(--scale-major-length) + 3px);
+      --tick-width: var(--scale-major-width);
+    }
+
+    /* Lit up to the value; `current` stays lit while another value is hovered. */
+    &.filled::before,
+    &.current::before,
+    &.hovered::before {
+      background: var(--scale-lit-color);
+      box-shadow: var(--scale-lit-glow, var(--scale-tick-shadow, none));
+    }
+
+    /* The number of a major tick. */
+    &.major::after {
+      content: attr(data-tick);
+      position: absolute;
+      top: 0;
+      left: 0;
+      transform: translate(
+        calc(var(--dir-x) * var(--scale-label-radius) - 50%),
+        calc(var(--dir-y) * var(--scale-label-radius) - 50%)
+      );
+      color: var(--scale-label-color);
+      font: var(--scale-font);
+      font-variant-numeric: tabular-nums;
+      text-shadow: var(--scale-label-shadow, none);
+      white-space: nowrap;
+    }
+
+    &.major.filled::after,
+    &.major.hovered::after {
+      color: var(--scale-label-lit-color);
+    }
+  }
+
+  /* The pointer on the knob. */
+  &.active::after {
+    content: "";
+    position: absolute;
+    z-index: 3;
+    top: 0;
+    left: calc(var(--scale-pointer-width) / -2);
+    width: var(--scale-pointer-width);
+    height: var(--scale-pointer-length);
+    border-radius: var(--scale-pointer-width);
+    background: var(--scale-pointer-color);
+    box-shadow: var(--scale-pointer-glow, none);
+    transform-origin: 50% 0;
+    transform: rotate(calc(var(--dial-start-angle) + var(--dial-fill))) translateY(calc(-1 * var(--scale-pointer-radius)));
+    pointer-events: none;
+  }
+
+  /* The knob reads out the value: the hovered one, else the live one. */
+  &.active > .face > .icon-container {
+    opacity: 0;
+  }
+
+  &.active::before {
+    content: var(--dial-readout, var(--dial-value, ""));
+    position: absolute;
+    z-index: 3;
+    transform: translate(-50%, -50%);
+    color: var(--scale-value-color);
+    font: var(--scale-value-font);
+    font-variant-numeric: tabular-nums;
+    text-shadow: var(--scale-value-shadow, none);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* Apps up to 0.3.2 print the hovered value as center text instead. */
+  &.active.dial-previewing:not(.nd-scale)::before {
+    opacity: 0;
+  }
+}
+
+.menu-node.dial-menu {
+  & > .nd-scale-plate {
+    background: radial-gradient(circle at 50% 40%, #1a120c, var(--surface-color) 70%);
+    box-shadow:
+      inset 0 0 0 1px color-mix(in srgb, var(--accent-color) 30%, transparent),
+      0 10px 26px rgba(0, 0, 0, 0.55);
+  }
+
+  /* The scale is the meter. */
+  &.active > .meter,
+  &.active > .lit {
+    display: none;
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "Contrast",
+  "author": "NerveDeck",
+  "license": "CC0-1.0",
+  "version": "1.4.0",
+  "description": "Maximum legibility: bold outlines, large targets and labels, almost no motion.",
+  "engineVersion": 1,
+  "maxMenuRadius": 180,
+  "centerTextWrapWidth": 88,
+  "dialStyle": "track",
+  "drawChildrenBelow": true,
+  "drawCenterText": true,
+  "drawSelectionWedges": true,
+  "drawWedgeSeparators": false,
+  "previewBackground": "#3a3a3a",
+  "presets": [
+    "Black on White",
+    "White on Blue"
+  ],
+  "colors": {
+    "back-color": "#000000",
+    "fore-color": "#ffd400",
+    "on-fore-color": "#000000",
+    "ring-color": "#ffffff",
+    "icon-ink": "#ffd400"
+  },
+  "layers": [
+    {
+      "class": "face",
+      "content": "icon"
+    }
+  ]
+}

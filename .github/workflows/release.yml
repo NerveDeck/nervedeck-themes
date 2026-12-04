@@ -1,0 +1,56 @@
+# Every push to master that touches a theme publishes a GitHub Release tagged with the UTC date and
+# time (v2026.11.03-1930). The release holds only <id>.zip per theme and one registry.json (id, name,
+# author, version, zipUrl, sha256, preview). Previews are not assets: `preview` is a raw link to
+# previews/<id>.gif in this repo. A theme is rebuilt only when its version in index.json differs from the previous release's; the others are
+# copied over from it. To ship an update, bump the version (see CLAUDE.md). After the release is created it tells the
+# nervedeck-registry catalog (repository_dispatch theme-released), which rebuilds and serves it.
+name: release
+on:
+  push:
+    branches: [master]
+    paths: ["themes/**", "index.json", "scripts/build-registry.mjs", ".github/workflows/release.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build theme zips and registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(date -u +%Y.%m.%d-%H%M)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          # Themes whose version is unchanged are copied over from the previous release.
+          mkdir prev
+          prevtag=$(gh release list --limit 1 --json tagName -q '.[0].tagName')
+          if [ -n "$prevtag" ]; then gh release download "$prevtag" -D prev || true; fi
+          node scripts/build-registry.mjs "$tag" prev
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(jq -r '[.themes[] | "\(.id) \(.version)"] | join(", ")' out/registry.json)
+          gh release create "$TAG" out/* --title "$TAG" --notes "Themes - $notes"
+      - name: Catalog app token
+        id: app
+        if: vars.CATALOG_APP_ID != ''
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ vars.CATALOG_APP_ID }}
+          private-key: ${{ secrets.CATALOG_APP_PRIVATE_KEY }}
+          owner: NerveDeck
+          repositories: nervedeck-registry
+      - name: Tell the catalog
+        if: steps.app.outputs.token != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          jq -n --arg repo "$GITHUB_REPOSITORY" --arg tag "$TAG" \
+            '{event_type: "theme-released", client_payload: {repo: $repo, tag: $tag}}' |
+            gh api repos/NerveDeck/nervedeck-registry/dispatches --input -
