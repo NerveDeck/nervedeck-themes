@@ -2,12 +2,11 @@
   "name": "Lagoon",
   "author": "NerveDeck",
   "license": "CC0-1.0",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "description": "Navy items that float over the desktop, a dark glass hub and an aqua light on the item you pick.",
   "engineVersion": 1,
   "maxMenuRadius": 170,
   "centerTextWrapWidth": 80,
-  "dialStyle": "track",
   "dynamicCenter": {
     "childDistance": 112,
     "itemSpacing": 10.5,

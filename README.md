@@ -53,7 +53,6 @@ The overlay engine is `NerveDeck/app/src/overlay/runtime/` (Kando's theme format
 | `presets` | Names of `presets/<Name>.json` files (`{"colors": {...}}`). The app offers them as chips. |
 | `centerTextWrapWidth` | Diameter the hovered item's name wraps into. |
 | `drawChildrenBelow`, `drawCenterText`, `drawSelectionWedges`, `drawWedgeSeparators` | Engine switches. |
-| `dialStyle` | `"track"` (every theme here): a dial opens as an overlay scale. Each value stop is a tick: every step of the dial, or every 2nd / 5th / 10th… when that is more than 61, spread over 300°. See the dial hooks below. `"steps"` (default when absent): 16 value items on the ring. |
 | `dynamicCenter` | Optional `{ childDistance, itemSpacing, childSize, gap, growth, minSize, maxSize, textRatio }` in px, mirroring the theme CSS. When set, a dynamic ring's center starts at `minSize` and grows `growth` px for each px the ring widens past `childDistance` (staying `gap` clear of the items, up to `maxSize`), the engine sets `--dynamic-center-size` on it, and the hovered item's text wraps into `size × textRatio`. |
 | `previewBackground` | CSS background for the preview tool only; the app ignores it. |
 | `slices` | Engine 2 (`engineVersion: 2`): the items are drawn as pieces of one object, cut live to each item's wedge by the overlay's slice renderer (`NerveDeck/app/src/overlay/runtime/slices.js`, which documents every field). Either material maps (`maps`: albedo / normal / roughness, lit per pixel with a bevel, a sunken field and joint shadows; `halo`) or painted art (`tile` / `tileHover`: one slice for a ring of `tileSpan` degrees, warped to fit). The open center gets `nd-sliced` while it's drawn, so the CSS can fall back to its own item look without it. |
@@ -65,20 +64,18 @@ The overlay engine is `NerveDeck/app/src/overlay/runtime/` (Kando's theme format
   `hovered`, `clicked`, `dragged`, `level-<n>`, `type-<root|submenu|button|…>`,
   `left/right/top/bottom`, `dynamic-menu` (a plugin-filled ring). The layer holding the icon also
   gets `nd-icon-layer`.
-- Dials: `dial-menu` (the dial; `nd-scale` too on a `"track"` theme), `dial-previewing`
-  (while a value is hovered), and on its stops `dial-step`, `current` (nearest the live value),
-  `filled` (up to the hovered or live value), `major` with `data-tick="<number>"` (a round value
-  the scale should number). On a `"track"` theme the dial node also holds a `.nd-scale-plate`
-  div (behind everything) for the theme to size and paint.
-- Set on an open dial's node: `--dial-start-angle`, `--dial-end-angle`, `--dial-span`,
-  `--dial-fill` (from the start to the hovered or current value; registered as an inherited
-  `<angle>`, so it animates and a layer's `::before` can use it), `--dial-value` (the live
-  value as a CSS string, for `content`) and `--dial-readout` (the hovered value, else the live
-  one; the engine prints no center text for a scale's stops).
-- The themes here share one "Dials: an overlay scale" block at the end of `theme.css`: ticks are the
-  stops' `::before`, numbers their `::after`, the pointer and the readout the dial's `::after` /
-  `::before`. A theme only sets the `--scale-*` sizes and colours above it and paints the plate.
-  `filled`, `major`, the plate and `--dial-readout` need an app newer than 0.3.2; older ones show plain ticks.
+- Icons: a Lucide icon is an `img.icon-glyph` the host drew once in `icon-ink` (it never changes
+  colour by itself, and `color` does not reach it). A hover or active state must keep a surface that
+  ink reads on, or turn the glyph with a filter (`img.icon-glyph { filter: brightness(0) }` for black,
+  `brightness(0) invert(1)` for white). Pictures are plain `img` and keep their own colours. Inline
+  `svg` is only the letter/emoji fallback (`svg.glyph`).
+- Dials: one dial for every theme, drawn by the app (`nervedeck/app/src/overlay/runtime/dialface.js`,
+  `overlay.css` `.nd-dial`): a plate with a scale, a pointer and, in the middle, the icon (in
+  `icon-ink`), title, value and bar. A theme only colours it, in a plain `.nd-dial { }` rule (the
+  engine's own colours have no specificity): `--lit` (lit ticks, pointer, bar), `--ink` (text and
+  numbers), `--dim` (unlit ticks), `background` and `box-shadow`. Without one it uses the theme's
+  `--surface-color`, `--text-color` and `--accent-color` (black, white, green when those are unset).
+  The plate must be a surface `icon-ink` reads on. Themes never change what the dial does.
 - Set on an open dynamic ring's node (with `dynamicCenter`): `--dynamic-center-size`.
 - Set on each node: `--dir-x`, `--dir-y` (unit direction), `--angle` (0deg = up, clockwise),
   `--sibling-count`, `--start-angle` / `--end-angle` (its wedge), `--parent-angle`.
