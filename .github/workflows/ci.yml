@@ -1,0 +1,36 @@
+# Pull requests build every theme the way a release does (scripts/build-registry.mjs), so a broken
+# theme.json, phone.json or index.json version fails here instead of in the release on master.
+# Nothing is published; the release workflow (release.yml) still ships on master.
+name: CI
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build every theme (not released)
+        run: |
+          mkdir -p "$RUNNER_TEMP/prev"
+          node scripts/build-registry.mjs v0.0.0-ci "$RUNNER_TEMP/prev"
+          ls -l out
+      - name: Every listed theme has a preview
+        run: |
+          missing=0
+          for id in $(jq -r '.themes[].id' out/registry.json); do
+            [ -f "previews/$id.gif" ] || { echo "::error::previews/$id.gif is missing"; missing=1; }
+          done
+          exit $missing
