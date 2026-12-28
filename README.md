@@ -1,5 +1,13 @@
 # nervedeck-themes
 
+[![Release build](https://github.com/NerveDeck/nervedeck-themes/actions/workflows/release.yml/badge.svg)](https://github.com/NerveDeck/nervedeck-themes/actions/workflows/release.yml)
+[![Release](https://img.shields.io/github/v/release/NerveDeck/nervedeck-themes?display_name=tag)](https://github.com/NerveDeck/nervedeck-themes/releases)
+[![Downloads](https://img.shields.io/github/downloads/NerveDeck/nervedeck-themes/total)](https://github.com/NerveDeck/nervedeck-themes/releases)
+[![License](https://img.shields.io/badge/license-CC0--1.0-blue)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/NerveDeck/nervedeck-themes?style=flat)](https://github.com/NerveDeck/nervedeck-themes/stargazers)
+[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
+
 Themes for NerveDeck, all original. A theme styles the overlay on the PC and the deck of every
 phone connected to that PC: the PC picks the theme (Themes in the config window) and tells its phones
 the id; each phone downloads the theme's phone counterpart from the registry itself. The app ships
@@ -135,13 +143,6 @@ and every preset (menu and dial). Then make its preview GIF (`previews/<id>.gif`
 preview and art tools live outside this repo; a contributor can send the theme and we render it.
 
 Check the registry build locally: `node scripts/build-registry.mjs test` (needs `zip`), output in `out/`.
-
-## Support
-
-If NerveDeck helps you, you can buy me a coffee on Ko-fi or sponsor the work on GitHub.
-
-[![Ko-fi](https://img.shields.io/badge/Ko--fi-buy_me_a_coffee-FF5E5B?logo=ko-fi&logoColor=white)](https://ko-fi.com/codewrath)
-[![GitHub Sponsors](https://img.shields.io/badge/GitHub_Sponsors-sponsor-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/HarshalKudale)
 
 ## License
 
